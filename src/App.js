@@ -107,10 +107,51 @@ export default function App() {
 
 
   const [ingredients, setIngredients] = useState(loadFromLocalStorage);
+  const [isInitialized, setIsInitialized] = useState(1);
+  const parseAmountsFromUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    const amounts = params.get('amounts');
+    return amounts ? amounts.split('-').map(Number) : null;
+  };
 
   useEffect(() => {
+    if (isInitialized > 1 && isInitialized < 3) {
+      const urlAmounts = parseAmountsFromUrl();
+      if (urlAmounts) {
+        const localStorageAmounts = loadFromLocalStorage();
+        const allZeros = localStorageAmounts.every(item => item.amount === 0);
+
+        // Check if URL amounts line up with localStorage amounts
+        const amountsLineUp = urlAmounts.every((amount, index) => amount === localStorageAmounts[index]?.amount);
+
+        if (allZeros || (!amountsLineUp && window.confirm('Do you want to load amounts from the URL?'))) {
+          const newIngredients = initialIngredients.map((item, index) => ({
+            ...item,
+            amount: urlAmounts[index] ?? item.amount
+          }));
+          setIngredients(newIngredients);
+          localStorage.setItem('ingredients', JSON.stringify(newIngredients)); // Update localStorage immediately
+          updateUrl(newIngredients); // Update URL immediately
+        }
+      }
+    }
+    if (isInitialized < 4) {
+      setIsInitialized(isInitialized + 1); // Set to true to avoid re-running this effect for initialization
+    }
+  }, [isInitialized]);
+  useEffect(() => {
     localStorage.setItem('ingredients', JSON.stringify(ingredients));
+    if (isInitialized > 2) {
+      updateUrl(ingredients);
+    }
   }, [ingredients]);
+
+  const updateUrl = (ingredients) => {
+    const amounts = ingredients.map(ing => ing.amount).join('-');
+    const url = new URL(window.location);
+    url.searchParams.set('amounts', amounts);
+    window.history.replaceState(null, '', url);
+  };
   useEffect(() => {
     localStorage.setItem('players', JSON.stringify(players));
   }, [players]);

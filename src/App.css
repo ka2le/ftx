@@ -156,7 +156,7 @@ h1.mytruck {
 }
 
 .mytruck-container {
-  height: 82vh;
+  height: calc(100vh - 160px);
   padding: 0;
   width: 100vw;
   overflow-y: scroll;
@@ -290,7 +290,7 @@ h2 {
 }
 
 .thumbnail-slider-wrap {
-  position: absolute;
+  position: fixed;
   bottom: 20px;
 
 }
