@@ -172,7 +172,8 @@ h1.mytruck {
 }
 
 .desktop .mytruck-container {
-  height: 88vh;
+  height: auto;
+  overflow: visible;
   width: 100%;
 
 }
@@ -186,6 +187,7 @@ h1.mytruck {
   width: calc(100vw);
   overflow: hidden;
   height: 100vh;
+  height: 100dvh;
   background-image: url("../public/img/board.jpg");
   background-size: cover;
   background-position: center;
@@ -193,9 +195,8 @@ h1.mytruck {
 
 
 .truck-container {
-  width: calc(100vw - 16px);
-  height: 90vh;
-  overflow-y: auto;
+  width: 100%;
+  height: calc(100dvh - 144px);
   color: white;
   padding: 18px;
   box-sizing: border-box;
@@ -208,7 +209,7 @@ h1 {
   font-size: 34px;
 }
 
-h2 {
+.truck-container h2 {
   margin: 6px 0 -4px 0 !important;
   font-size: 22px !important;
 
@@ -238,7 +239,7 @@ h2 {
   justify-content: flex-start;
   align-items: center;
   margin-bottom: 10px;
-  font-size: calc((1.1vh + 3vw));
+  font-size: clamp(16px, 1.1vh + 3vw, 22px);
 }
 
 .requirements {
@@ -256,7 +257,7 @@ h2 {
 
 .ingredients {
   flex: 4;
-  line-height: 14px;
+  line-height: 1;
   text-align: left;
 }
 
@@ -279,7 +280,16 @@ h2 {
 }
 
 .container.desktop .slick-slide {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 72px);
+  overflow-y: auto;
   background-color: rgba(0, 0, 0, 0.4);
+}
+
+/* Taller menus can use the space left by a shorter menu in the same column. */
+.container.desktop .slick-slide > div {
+  flex: 1 0 auto;
 }
 
 .image {
@@ -373,6 +383,11 @@ h2 {
 .ingredient-dialog .MuiPaper-root {
   color: white;
   background-color: rgba(0, 0, 0, 0.9);
+}
+
+.ingredient-dialog:not(.trade) .MuiDialog-paper {
+  margin: 12px;
+  max-width: calc(100% - 24px);
 }
 
 .ingredient-dialog .MuiDialogContent-root {
@@ -501,8 +516,19 @@ h2 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 32px;
+  min-height: 36px;
   border-bottom: 1px dotted rgba(255, 255, 255, 0.171);
+}
+.ingredient-sort {
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+}
+
+.ingredient-sort .dialog-actions-button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 5px !important;
+  white-space: nowrap;
 }
 .dialog-row.center {
   justify-content: center;
@@ -552,7 +578,7 @@ h2 {
 
 .desktop .combo-line {
   font-size: 16px;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .desktop .ingredients {
@@ -564,9 +590,8 @@ h2 {
   line-height: 12px;
 }
 .desktop .truck-container {
-  width: 80%;
-  height: 55vh;
-  margin-bottom: -8vh;
+  height: auto;
+  padding: 12px 24px 5px 18px;
 }
 
 .desktop h1 {
@@ -574,9 +599,9 @@ h2 {
   margin: -10px 0 0 0;
 }
 
-.desktop h2 {
+.desktop .truck-container h2 {
   font-size: 18px !important;
-  margin: 0 0 -8px 0 !important;
+  margin: 0 0 -6px 0 !important;
 }
 
 

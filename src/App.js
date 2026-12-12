@@ -8,6 +8,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import trucks from './trucks.json';
 import TestApiComponent from './Api';
 import { updateGameState, getGameState } from "./Api";
@@ -294,20 +295,28 @@ export default function App() {
   const goTo = (index) => {
     slider1.current.slickGoTo(index);
   };
-  const isLandscapeOrDesktop = window.innerWidth > window.innerHeight || window.innerWidth >= 768;
+  const isLandscapeOrDesktop = useMediaQuery('(min-width: 768px)');
+  const wide = useMediaQuery('(min-width: 1140px)');
+  const tall = useMediaQuery('(min-height: 760px)');
+  const columns = wide ? 3 : isLandscapeOrDesktop ? 2 : 1;
+  const rows = isLandscapeOrDesktop && tall ? 2 : 1;
+  // Slick indexes columns. Keep the same truck in view when the grid changes.
+  const currentTruck = useRef(0);
   const settings = useMemo(
     () => ({
       dots: false,
       infinite: true,
       speed: 500,
-      slidesToShow: isLandscapeOrDesktop ? 3 : 1,
-      slidesToScroll: isLandscapeOrDesktop ? 3 : 1,
-      rows: isLandscapeOrDesktop ? 2 : 1,
+      slidesToShow: columns,
+      slidesToScroll: columns,
+      rows,
+      initialSlide: Math.floor(currentTruck.current / rows),
+      afterChange: index => { currentTruck.current = index * rows; },
       autoplay: autoSlide,
       autoplaySpeed: 20000,
       asNavFor: null, // Replace with slider2.current if needed
     }),
-    [isLandscapeOrDesktop, autoSlide]
+    [columns, rows, autoSlide]
   );
 
 
@@ -347,10 +356,10 @@ export default function App() {
     combinedLevel,
     closeMissingIngredients] = checkCompleteCombos(ingredients);
   return (
-    <> {cardTesting ? <Cards cardTesting={cardTesting} setCardTesting={setCardTesting} ></Cards> : <div className={`container ${isLandscapeOrDesktop ? "desktop" : null}`} >
+    <> {cardTesting ? <Cards cardTesting={cardTesting} setCardTesting={setCardTesting} ></Cards> : <div className={`container ${isLandscapeOrDesktop ? "desktop" : ""}`}>
       {/* <div className="title">FTX</div> */}
       {analysisOn && <GameAnalysis></GameAnalysis>}
-      <Slider key={key} ref={slider1} {...settings}>
+      <Slider key={`${key}-${columns}-${rows}`} ref={slider1} {...settings}>
         {trucks.map((truck, index) =>
           (<TruckMenu key={index} truckData={truck} ingredientsState={ingredients} decrementAmount={decrementAmount} incrementAmount={incrementAmount}></TruckMenu>)
         )}
@@ -456,8 +465,7 @@ export default function App() {
 
 
             {/* Third Row */}
-            <div className="dialog-row">
-              <div className="dialog-title-actions">
+            <div className="dialog-row ingredient-sort">
 
                 <Button className="dialog-actions-button" onClick={() => toggleSort('name')}>
                   Name {sortConfig.criteria === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
@@ -475,7 +483,6 @@ export default function App() {
                 <Button className="dialog-actions-button" onClick={() => toggleSort('scoreDifferenceIncrement')}>
                   Gain {sortConfig.criteria === 'scoreDifferenceIncrement' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
                 </Button>
-              </div>
             </div>
           </DialogTitle>
 
